@@ -1,0 +1,57 @@
+CREATE DATABASE HospitalManagement;
+GO
+USE HospitalManagement;
+GO
+CREATE TABLE riya_Department (
+    DepartmentID INT PRIMARY KEY IDENTITY(1,1),
+    DepartmentName VARCHAR(100) NOT NULL,
+    Location VARCHAR(100),
+    Doctor VARCHAR(100)
+);
+CREATE TABLE riya_Doctor (
+    DoctorID INT PRIMARY KEY IDENTITY(1,1),
+    DoctorName VARCHAR(100) NOT NULL,
+    Phone VARCHAR(15),
+    Email VARCHAR(100) UNIQUE,
+    DepartmentID INT NOT NULL,
+    FOREIGN KEY (DepartmentID)
+        REFERENCES riya_Department(DepartmentID)
+);
+CREATE TABLE riya_Staff (
+    StaffID INT PRIMARY KEY IDENTITY(1,1),
+    StaffName VARCHAR(100) NOT NULL,
+    PHONE VARCHAR(15),
+    StaffRole VARCHAR(100)
+);
+CREATE TABLE riya_Prescription (
+    PrescriptionID INT PRIMARY KEY IDENTITY(1,1),
+    PatientID INT NOT NULL,
+    DoctorID INT NOT NULL,
+    PrescriptionDate DATE NOT NULL,
+    Instructions VARCHAR(300),
+    FOREIGN KEY (DoctorID)
+        REFERENCES riya_Doctor(DoctorID)
+);
+CREATE TABLE riya_Medicine (
+    MedicineID INT PRIMARY KEY IDENTITY(1,1),
+    MedicineName VARCHAR(100) NOT NULL,
+    Manufacturer VARCHAR(100),
+    UnitPrice DECIMAL(10,2),
+    CHECK (UnitPrice >= 0)
+);
+CREATE TABLE riya_LabTest (
+    TestID INT PRIMARY KEY IDENTITY(1,1),
+    TestName VARCHAR(100) NOT NULL,
+    TestDescription VARCHAR(200),
+    TestPrice DECIMAL(10,2),
+    CHECK (TestPrice >= 0)
+);
+CREATE TABLE riya_Bill (
+    BillID INT PRIMARY KEY IDENTITY(1,1),
+    AdmissionID INT NULL,
+    BillDate DATE NOT NULL,
+    TotalAmount DECIMAL(10,2) NOT NULL,
+    PaymentStatus VARCHAR(20) DEFAULT 'Unpaid',
+    CHECK (TotalAmount >= 0),
+    CHECK (PaymentStatus IN ('Paid', 'Unpaid', 'Partial'))
+);
