@@ -1,0 +1,82 @@
+CREATE DATABASE UniversityManagement;
+GO
+USE UniversityManagement;
+GO
+CREATE TABLE riya_Faculty (
+    FacultyID INT PRIMARY KEY IDENTITY(1,1),
+    FacultyName VARCHAR(100) NOT NULL,
+    Description VARCHAR(250)
+);
+CREATE TABLE riya_Department (
+    DepartmentID INT PRIMARY KEY IDENTITY(1,1),
+    DepartmentName VARCHAR(100) NOT NULL,
+    FacultyID INT NOT NULL,
+);
+CREATE TABLE riya_Program (
+    ProgramID INT PRIMARY KEY IDENTITY(1,1),
+    ProgramName VARCHAR(100) NOT NULL,
+);
+CREATE TABLE riya_Course (
+    CourseID INT PRIMARY KEY IDENTITY(1,1),
+    CourseName VARCHAR(100) NOT NULL,
+    CreditHours INT NOT NULL,
+    DepartmentID INT NOT NULL,
+    CHECK (CreditHours > 0)
+);
+CREATE TABLE riya_Student (
+    StudentID INT PRIMARY KEY IDENTITY(1,1),
+    StudentName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) UNIQUE,
+    Phone VARCHAR(15),
+    ProgramID INT NOT NULL,
+);
+CREATE TABLE riya_Teacher (
+    TeacherID INT PRIMARY KEY IDENTITY(1,1),
+    TeacherName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) UNIQUE,
+    Phone VARCHAR(15),
+    DepartmentID INT NOT NULL,
+    FOREIGN KEY (DepartmentID)
+        REFERENCES riya_Department(DepartmentID)
+);
+CREATE TABLE riya_Classroom (
+    ClassroomID INT PRIMARY KEY IDENTITY(1,1),
+    RoomNumber VARCHAR(20) NOT NULL,
+    Capacity INT NOT NULL,
+    CHECK (Capacity > 0)
+);
+CREATE TABLE riya_Timetable (
+    TimetableID INT PRIMARY KEY IDENTITY(1,1),
+    CourseID INT NOT NULL,
+    TeacherID INT NOT NULL,
+    ClassroomID INT NOT NULL,
+    DayOfWeek VARCHAR(15) NOT NULL,
+    StartTime TIME NOT NULL,
+    EndTime TIME NOT NULL,
+    FOREIGN KEY (CourseID)
+        REFERENCES riya_Course(CourseID),
+    FOREIGN KEY (TeacherID)
+        REFERENCES riya_Teacher(TeacherID),
+    FOREIGN KEY (ClassroomID)
+        REFERENCES riya_Classroom(ClassroomID),
+    CHECK (DayOfWeek IN
+    ('Sunday', 'Monday', 'Tuesday', 'Wednesday',
+     'Thursday', 'Friday', 'Saturday')),
+    CHECK (EndTime > StartTime)
+);
+CREATE TABLE riya_Examination (
+    ExaminationID INT PRIMARY KEY IDENTITY(1,1),
+    CourseID INT NOT NULL,
+    ExaminationType VARCHAR(30),
+    ExaminationDate DATE NOT NULL,
+    StartTime TIME NOT NULL,
+    EndTime TIME NOT NULL,
+    ClassroomID INT NOT NULL,
+    TotalMarks INT NOT NULL,
+    FOREIGN KEY (CourseID)
+        REFERENCES riya_Course(CourseID),
+    FOREIGN KEY (ClassroomID)
+        REFERENCES riya_Classroom(ClassroomID),
+    CHECK (EndTime > StartTime),
+    CHECK (TotalMarks > 0)
+);
