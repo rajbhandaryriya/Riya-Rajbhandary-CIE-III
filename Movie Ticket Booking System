@@ -1,0 +1,140 @@
+CREATE DATABASE MovieTicketBooking;
+GO
+USE MovieTicketBooking;
+GO
+CREATE TABLE riya_Cinema (
+    companyId INT PRIMARY KEY IDENTITY(1,1),
+    companyName VARCHAR(100) NOT NULL,
+    address VARCHAR(200)
+);
+
+CREATE TABLE riya_Theatre (
+    theatreId INT PRIMARY KEY IDENTITY(1,1),
+    theatreName VARCHAR(100) NOT NULL,
+    location VARCHAR(200),
+);
+
+CREATE TABLE riya_Screen (
+    screenId INT PRIMARY KEY IDENTITY(1,1),
+    screenName VARCHAR(50) NOT NULL,
+    capacity INT NOT NULL,
+    theatreId INT NOT NULL,
+    FOREIGN KEY (theatreId)
+        REFERENCES riya_Theatre(theatreId),
+    CHECK (capacity > 0)
+);
+
+CREATE TABLE riya_Seat (
+    seatId INT PRIMARY KEY IDENTITY(1,1),
+    seatNumber VARCHAR(10) NOT NULL,
+    seatType VARCHAR(30),
+    status VARCHAR(20) DEFAULT 'Available',
+    screenId INT NOT NULL,
+    FOREIGN KEY (screenId)
+        REFERENCES riya_Screen(screenId),
+    UNIQUE (screenId, seatNumber)
+);
+
+CREATE TABLE riya_Movie (
+    movieId INT PRIMARY KEY IDENTITY(1,1),
+    title VARCHAR(100) NOT NULL,
+    genre VARCHAR(50),
+    language VARCHAR(50),
+    duration INT,
+    cast VARCHAR(500),
+    CHECK (duration > 0)
+);
+
+CREATE TABLE riya_Customer (
+    customerId INT PRIMARY KEY IDENTITY(1,1),
+    customerName VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    phone VARCHAR(20)
+);
+CREATE TABLE riya_Booking (
+    bookingId INT PRIMARY KEY IDENTITY(1,1),
+    bookingDate DATETIME DEFAULT GETDATE(),
+    numberOfSeats INT NOT NULL,
+    totalAmount DECIMAL(10,2) NOT NULL,
+    bookingStatus VARCHAR(30) DEFAULT 'Pending',
+    customerId INT NOT NULL,
+    FOREIGN KEY (customerId)
+        REFERENCES riya_Customer(customerId),
+    CHECK (numberOfSeats > 0),
+    CHECK (totalAmount >= 0)
+);
+
+CREATE TABLE riya_Payment (
+    paymentId INT PRIMARY KEY IDENTITY(1,1),
+    amount DECIMAL(10,2) NOT NULL,
+    paymentDate DATETIME DEFAULT GETDATE(),
+    paymentMethod VARCHAR(30) NOT NULL,
+    paymentStatus VARCHAR(30) DEFAULT 'Pending',
+    bookingId INT NOT NULL UNIQUE,
+    FOREIGN KEY (bookingId)
+        REFERENCES riya_Booking(bookingId),
+    CHECK (amount >= 0),
+    CHECK (paymentMethod IN ('Online', 'Counter'))
+);
+
+CREATE TABLE riya_OnlinePayment (
+    paymentId INT PRIMARY KEY,
+    transactionId VARCHAR(100) UNIQUE,
+    paymentGateway VARCHAR(50),
+    transactionStatus VARCHAR(30),
+    FOREIGN KEY (paymentId)
+        REFERENCES riya_Payment(paymentId)
+);
+
+
+CREATE TABLE riya_Payment (
+    paymentId INT PRIMARY KEY,
+    receiptNumber VARCHAR(50) UNIQUE,
+    counterNumber VARCHAR(20),
+    receivedBy VARCHAR(100),
+    FOREIGN KEY (paymentId)
+        REFERENCES riya_Payment(paymentId)
+);
+
+CREATE TABLE riya_Offer (
+    offerId INT PRIMARY KEY IDENTITY(1,1),
+    offerName VARCHAR(100) NOT NULL,
+    discountPercentage DECIMAL(5,2),
+    validFrom DATE,
+    validTo DATE,
+    CHECK (discountPercentage BETWEEN 0 AND 100),
+    CHECK (validTo >= validFrom)
+);
+
+CREATE TABLE riya_BookingOffer (
+    bookingId INT NOT NULL,
+    offerId INT NOT NULL,
+    PRIMARY KEY (bookingId, offerId),
+    FOREIGN KEY (bookingId)
+        REFERENCES riya_Booking(bookingId),
+    FOREIGN KEY (offerId)
+        REFERENCES riya_Offer(offerId)
+);
+
+CREATE TABLE riya_FoodCombo (
+    comboId INT PRIMARY KEY IDENTITY(1,1),
+    comboName VARCHAR(100) NOT NULL,
+    description VARCHAR(300),
+    price DECIMAL(10,2) NOT NULL,
+    CHECK (price >= 0)
+);
+
+
+CREATE TABLE riya_FoodPurchase (
+    purchaseId INT PRIMARY KEY IDENTITY(1,1),
+    quantity INT NOT NULL,
+    totalPrice DECIMAL(10,2) NOT NULL,
+    bookingId INT NOT NULL,
+    comboId INT NOT NULL,
+    FOREIGN KEY (bookingId)
+        REFERENCES riya_Booking(bookingId),
+    FOREIGN KEY (comboId)
+        REFERENCES riya_FoodCombo(comboId),
+    CHECK (quantity > 0),
+    CHECK (totalPrice >= 0)
+);
