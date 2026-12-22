@@ -1,0 +1,76 @@
+CREATE DATABASE AirlineReservation;
+GO
+USE AirlineReservation;
+GO
+CREATE TABLE riya_Airport (
+    AirportID INT PRIMARY KEY IDENTITY(1,1),
+    AirportName VARCHAR(150) NOT NULL,
+    AirportCode VARCHAR(10) UNIQUE NOT NULL,
+    City VARCHAR(100),
+    Country VARCHAR(100)
+);
+CREATE TABLE riya_Aircraft (
+    AircraftID INT PRIMARY KEY IDENTITY(1,1),
+    AircraftName VARCHAR(100) NOT NULL,
+    Model VARCHAR(100),
+    RegistrationNumber VARCHAR(30) UNIQUE NOT NULL,
+    Capacity INT NOT NULL,
+    CHECK (Capacity > 0)
+);
+CREATE TABLE riya_Flight (
+    FlightID INT PRIMARY KEY IDENTITY(1,1),
+    FlightNumber VARCHAR(20) NOT NULL,
+    RouteID INT NOT NULL,
+    AircraftID INT NOT NULL,
+    DepartureDateTime DATETIME2 NOT NULL,
+    ArrivalDateTime DATETIME2 NOT NULL,
+    FlightStatus VARCHAR(20) DEFAULT 'Scheduled',
+    CHECK (ArrivalDateTime > DepartureDateTime),
+    CHECK (FlightStatus IN
+    ('Scheduled', 'Delayed', 'Cancelled', 'Completed'))
+);
+CREATE TABLE riya_Passenger (
+    PassengerID INT PRIMARY KEY IDENTITY(1,1),
+    PassengerName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) UNIQUE,
+    Phone VARCHAR(15),
+);
+CREATE TABLE riya_Seat (
+    SeatID INT PRIMARY KEY IDENTITY(1,1),
+    AircraftID INT NOT NULL,
+    SeatNumber VARCHAR(10) NOT NULL,
+    SeatClass VARCHAR(30) NOT NULL
+);
+CREATE TABLE riya_Crew (
+    CrewID INT PRIMARY KEY IDENTITY(1,1),
+    CrewName VARCHAR(100) NOT NULL,
+    Position VARCHAR(50),
+    Phone VARCHAR(15),
+    Email VARCHAR(100) UNIQUE
+);
+CREATE TABLE riya_Baggage (
+    BaggageID INT PRIMARY KEY IDENTITY(1,1),
+    BookingID INT NOT NULL,
+    Weight DECIMAL(6,2) NOT NULL,
+    BaggageType VARCHAR(30),
+    BaggageStatus VARCHAR(20) DEFAULT 'Checked In',
+);
+CREATE TABLE riya_Payment (
+    PaymentID INT PRIMARY KEY IDENTITY(1,1),
+    BookingID INT NOT NULL,
+    PaymentDate DATE,
+    Amount DECIMAL(10,2) NOT NULL,
+    PaymentMethod VARCHAR(50),
+    PaymentStatus VARCHAR(20) DEFAULT 'Pending'
+);
+
+
+
+
+
+
+
+
+
+
+
