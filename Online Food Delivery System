@@ -1,0 +1,120 @@
+CREATE DATABASE FoodDelivery;
+GO
+USE FoodDelivery;
+GO
+CREATE TABLE riya_Restaurant (
+    RestaurantID INT PRIMARY KEY IDENTITY(1,1),
+    RestaurantName VARCHAR(100) NOT NULL,
+    Address VARCHAR(200),
+    City VARCHAR(50),
+    Phone VARCHAR(20),
+    Email VARCHAR(100),
+    Status VARCHAR(20) DEFAULT 'Active'
+);
+CREATE TABLE riya_Menu (
+    MenuItemID INT PRIMARY KEY IDENTITY(1,1),
+    RestaurantID INT NOT NULL,
+    ItemName VARCHAR(100) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL,
+    Category VARCHAR(50),
+    AvailabilityStatus VARCHAR(20) DEFAULT 'Available',
+    FOREIGN KEY (RestaurantID)
+        REFERENCES riya_Restaurant(RestaurantID),
+    CHECK (Price >= 0)
+);
+CREATE TABLE riya_Customer (
+    CustomerID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerName VARCHAR(100) NOT NULL,
+    Phone VARCHAR(20),
+    Email VARCHAR(100) UNIQUE,
+    Password VARCHAR(255),
+    RegistrationDate DATE DEFAULT GETDATE()
+);
+CREATE TABLE riya_DeliveryRider (
+    RiderID INT PRIMARY KEY IDENTITY(1,1),
+    RiderName VARCHAR(100) NOT NULL,
+    Phone VARCHAR(20) NOT NULL,
+    Email VARCHAR(100),
+    VehicleNumber VARCHAR(30),
+    AvailabilityStatus VARCHAR(20) DEFAULT 'Available'
+);
+CREATE TABLE riya_OrderStatusHistory (
+    StatusHistoryID INT PRIMARY KEY IDENTITY(1,1),
+    OrderID INT NOT NULL,
+    OrderStatus VARCHAR(20) NOT NULL,
+    StatusDate DATETIME DEFAULT GETDATE(),
+    Remarks VARCHAR(200),
+);
+CREATE TABLE riya_Coupon (
+    CouponID INT PRIMARY KEY IDENTITY(1,1),
+    CouponCode VARCHAR(30) NOT NULL UNIQUE,
+    DiscountType VARCHAR(20) NOT NULL,
+    DiscountValue DECIMAL(10,2) NOT NULL,
+    MinimumOrderAmount DECIMAL(10,2) DEFAULT 0,
+    MaximumDiscount DECIMAL(10,2),
+    StartDate DATE,
+    ExpiryDate DATE,
+    Status VARCHAR(20) DEFAULT 'Active',
+    CHECK (DiscountType IN ('Percentage', 'Fixed')),
+    CHECK (DiscountValue > 0),
+    CHECK (MinimumOrderAmount >= 0),
+    CHECK (ExpiryDate IS NULL OR StartDate IS NULL
+           OR ExpiryDate >= StartDate)
+);
+CREATE TABLE riya_Payment (
+    PaymentID INT PRIMARY KEY IDENTITY(1,1),
+    OrderID INT NOT NULL,
+    PaymentDate DATETIME DEFAULT GETDATE(),
+    Amount DECIMAL(12,2) NOT NULL,
+    PaymentMethod VARCHAR(30),
+    PaymentStatus VARCHAR(20) DEFAULT 'Pending',
+    TransactionReference VARCHAR(100),
+);
+CREATE TABLE riya_Rating (
+    RatingID INT PRIMARY KEY IDENTITY(1,1),
+    OrderID INT NOT NULL,
+    CustomerID INT NOT NULL,
+    RestaurantRating INT,
+    RiderRating INT,
+    Review VARCHAR(500),
+    RatingDate DATETIME DEFAULT GETDATE(),
+
+    CHECK (RestaurantRating BETWEEN 1 AND 5),
+    CHECK (RiderRating BETWEEN 1 AND 5),
+
+    UNIQUE (OrderID, CustomerID)
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
