@@ -1,0 +1,74 @@
+CREATE DATABASE HotelBooking;
+GO
+USE HotelBookingDB;
+GO
+CREATE TABLE riya_HotelBranch (
+    BranchID INT PRIMARY KEY IDENTITY(1,1),
+    BranchName VARCHAR(100) NOT NULL,
+    Address VARCHAR(200),
+    City VARCHAR(50),
+    Phone VARCHAR(20),
+    Email VARCHAR(100)
+);
+CREATE TABLE riya_Room (
+    RoomID INT PRIMARY KEY IDENTITY(1,1),
+    BranchID INT NOT NULL,
+    RoomTypeID INT NOT NULL,
+    RoomNumber VARCHAR(10) NOT NULL,
+    Status VARCHAR(20) DEFAULT 'Available',
+    UNIQUE (BranchID, RoomNumber)
+);
+CREATE TABLE riya_Guest (
+    GuestID INT PRIMARY KEY IDENTITY(1,1),
+    GuestName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100),
+    Phone VARCHAR(20),
+    Address VARCHAR(200)
+);
+CREATE TABLE riya_Reservation (
+    ReservationID INT PRIMARY KEY IDENTITY(1,1),
+    GuestID INT NOT NULL,
+    ReservationDate DATE NOT NULL,
+    CheckInDate DATE NOT NULL,
+    CheckOutDate DATE NOT NULL,
+    Status VARCHAR(20),
+    CHECK (CheckOutDate > CheckInDate)
+);
+CREATE TABLE riya_Service (
+    ServiceID INT PRIMARY KEY IDENTITY(1,1),
+    ServiceName VARCHAR(100) NOT NULL,
+    Description VARCHAR(200),
+    ServicePrice DECIMAL(10,2) NOT NULL
+);
+CREATE TABLE riya_Employee (
+    EmployeeID INT PRIMARY KEY IDENTITY(1,1),
+    BranchID INT NOT NULL,
+    EmployeeName VARCHAR(100) NOT NULL,
+    Position VARCHAR(50),
+    Salary DECIMAL(10,2),
+    Phone VARCHAR(20),
+    Email VARCHAR(100),
+);
+CREATE TABLE riya_Invoice (
+    InvoiceID INT PRIMARY KEY IDENTITY(1,1),
+    ReservationID INT NOT NULL,
+    InvoiceDate DATE DEFAULT GETDATE(),
+    RoomCharge DECIMAL(10,2) DEFAULT 0,
+    ServiceCharge DECIMAL(10,2) DEFAULT 0,
+    TotalAmount DECIMAL(10,2) NOT NULL,
+    InvoiceStatus VARCHAR(20) DEFAULT 'Unpaid',
+    CHECK (TotalAmount >= 0)
+);
+CREATE TABLE riya_Payment (
+    PaymentID INT PRIMARY KEY IDENTITY(1,1),
+    InvoiceID INT NOT NULL,
+    PaymentDate DATETIME DEFAULT GETDATE(),
+    Amount DECIMAL(10,2) NOT NULL,
+    PaymentMethod VARCHAR(30),
+    PaymentStatus VARCHAR(20) DEFAULT 'Pending',
+    TransactionReference VARCHAR(100),
+    CHECK (Amount > 0)
+);
+
+
+
