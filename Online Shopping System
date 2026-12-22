@@ -1,0 +1,86 @@
+CREATE DATABASE OnlineShopping;
+GO
+USE OnlineShopping;
+GO
+CREATE TABLE riya_Customer (
+    CustomerID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    Phone VARCHAR(15),
+    Password VARCHAR(100) NOT NULL
+);
+CREATE TABLE riya_Address (
+    AddressID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerID INT NOT NULL,
+    Street VARCHAR(150),
+    City VARCHAR(100),
+    Country VARCHAR(100),
+    IsDefault BIT DEFAULT 0,
+    FOREIGN KEY (CustomerID)
+        REFERENCES riya_Customer(CustomerID)
+);
+CREATE TABLE riya_Seller (
+    SellerID INT PRIMARY KEY IDENTITY(1,1),
+    SellerName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) UNIQUE,
+    Phone VARCHAR(15),
+    Address VARCHAR(200)
+);
+CREATE TABLE riya_Category (
+    CategoryID INT PRIMARY KEY IDENTITY(1,1),
+    CategoryName VARCHAR(100) NOT NULL,
+    Description VARCHAR(250)
+);
+CREATE TABLE riya_Product (
+    ProductID INT PRIMARY KEY IDENTITY(1,1),
+    ProductName VARCHAR(150) NOT NULL,
+    Description VARCHAR(300),
+    Price DECIMAL(10,2) NOT NULL,
+    StockQuantity INT DEFAULT 0,
+    CategoryID INT NOT NULL,
+    SellerID INT NOT NULL,
+    CHECK (Price >= 0),
+    CHECK (StockQuantity >= 0)
+);
+CREATE TABLE riya_Orders (
+    OrderID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerID INT NOT NULL,
+    AddressID INT NOT NULL,
+    OrderDate DATE NOT NULL,
+    TotalAmount DECIMAL(10,2) NOT NULL,
+    OrderStatus VARCHAR(30) DEFAULT 'Pending',
+    FOREIGN KEY (CustomerID)
+        REFERENCES riya_Customer(CustomerID),
+    FOREIGN KEY (AddressID)
+        REFERENCES riya_Address(AddressID),
+    CHECK (TotalAmount >= 0),
+    CHECK (OrderStatus IN
+    ('Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'))
+);
+CREATE TABLE riya_Payment (
+    PaymentID INT PRIMARY KEY IDENTITY(1,1),
+    OrderID INT NOT NULL,
+    PaymentDate DATE,
+    PaymentMethod VARCHAR(50),
+    Amount DECIMAL(10,2) NOT NULL,
+    PaymentStatus VARCHAR(20) DEFAULT 'Pending',
+    TransactionID VARCHAR(100),
+    FOREIGN KEY (OrderID)
+        REFERENCES riya_Orders(OrderID),
+    CHECK (Amount >= 0),
+    CHECK (PaymentStatus IN ('Pending', 'Completed', 'Failed', 'Refunded'))
+);
+CREATE TABLE riya_Review (
+    ReviewID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerID INT NOT NULL,
+    ProductID INT NOT NULL,
+    Rating INT NOT NULL,
+    Comment VARCHAR(500),
+    ReviewDate DATE NOT NULL,
+    FOREIGN KEY (CustomerID)
+        REFERENCES riya_Customer(CustomerID),
+    FOREIGN KEY (ProductID)
+        REFERENCES riya_Product(ProductID),
+    CHECK (Rating BETWEEN 1 AND 5),
+    UNIQUE (CustomerID, ProductID)
+);
