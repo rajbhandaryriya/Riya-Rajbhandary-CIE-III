@@ -1,0 +1,138 @@
+CREATE DATABASE BankingSystem;
+GO
+USE BankingSystem;
+GO
+CREATE TABLE riya_Branch (
+    BranchID INT PRIMARY KEY IDENTITY(1,1),
+    BranchName VARCHAR(100) NOT NULL,
+    Address VARCHAR(200),
+    City VARCHAR(50),
+    Phone VARCHAR(20),
+    Email VARCHAR(100)
+);
+CREATE TABLE riya_Customer (
+    CustomerID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerName VARCHAR(100) NOT NULL,
+    Address VARCHAR(200),
+    Phone VARCHAR(20),
+    Email VARCHAR(100),
+);
+CREATE TABLE riya_Account (
+    AccountID INT PRIMARY KEY IDENTITY(1,1),
+    BranchID INT NOT NULL,
+    AccountTypeID INT NOT NULL,
+    AccountNumber VARCHAR(30) NOT NULL UNIQUE,
+    Balance DECIMAL(15,2) DEFAULT 0,
+    OpeningDate DATE NOT NULL,
+    Status VARCHAR(20) DEFAULT 'Active',
+    CHECK (Balance >= 0)
+);
+CREATE TABLE riya_AccountHolder (
+    AccountHolderID INT PRIMARY KEY IDENTITY(1,1),
+    AccountID INT NOT NULL,
+    CustomerID INT NOT NULL,
+    HolderType VARCHAR(20) DEFAULT 'Primary',
+    UNIQUE (AccountID, CustomerID)
+);
+CREATE TABLE riya_Transaction (
+    TransactionID INT PRIMARY KEY IDENTITY(1,1),
+    AccountID INT NOT NULL,
+    TransactionType VARCHAR(20) NOT NULL,
+    Amount DECIMAL(15,2) NOT NULL,
+    TransactionDate DATETIME DEFAULT GETDATE(),
+    Description VARCHAR(200),
+    EmployeeID INT NULL
+);
+CREATE TABLE riya_Loan (
+    LoanID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerID INT NOT NULL,
+    BranchID INT NOT NULL,
+    LoanType VARCHAR(50),
+    LoanAmount DECIMAL(15,2) NOT NULL,
+    InterestRate DECIMAL(5,2) NOT NULL,
+    LoanDate DATE NOT NULL,
+    DurationMonths INT NOT NULL,
+    Status VARCHAR(20) DEFAULT 'Pending',
+    CHECK (LoanAmount > 0),
+    CHECK (InterestRate >= 0),
+    CHECK (DurationMonths > 0)
+);
+CREATE TABLE riya_Guarantor (
+    LoanGuarantorID INT PRIMARY KEY IDENTITY(1,1),
+    LoanID INT NOT NULL,
+    CustomerID INT NOT NULL,
+    GuaranteeAmount DECIMAL(15,2),
+    UNIQUE (LoanID, CustomerID),
+    CHECK (GuaranteeAmount >= 0)
+);
+CREATE TABLE riya_RepaymentSchedule (
+    ScheduleID INT PRIMARY KEY IDENTITY(1,1),
+    LoanID INT NOT NULL,
+    DueDate DATE NOT NULL,
+    PrincipalAmount DECIMAL(15,2) NOT NULL,
+    InterestAmount DECIMAL(15,2) NOT NULL,
+    TotalDue DECIMAL(15,2) NOT NULL,
+    PaidAmount DECIMAL(15,2) DEFAULT 0,
+    PaymentStatus VARCHAR(20) DEFAULT 'Pending',
+    CHECK (PrincipalAmount >= 0),
+    CHECK (InterestAmount >= 0),
+    CHECK (TotalDue >= 0),
+    CHECK (PaidAmount >= 0)
+);
+CREATE TABLE riya_Card (
+    CardID INT PRIMARY KEY IDENTITY(1,1),
+    AccountID INT NOT NULL,
+    CardNumber VARCHAR(30) NOT NULL UNIQUE,
+    CardType VARCHAR(20) NOT NULL,
+    IssueDate DATE NOT NULL,
+    ExpiryDate DATE NOT NULL,
+    Status VARCHAR(20) DEFAULT 'Active',
+    CHECK (ExpiryDate > IssueDate)
+);
+CREATE TABLE riya_Employee (
+    EmployeeID INT PRIMARY KEY IDENTITY(1,1),
+    BranchID INT NOT NULL,
+    EmployeeName VARCHAR(100) NOT NULL,
+    Position VARCHAR(50),
+    Salary DECIMAL(12,2),
+    Phone VARCHAR(20),
+    Email VARCHAR(100),
+
+    FOREIGN KEY (BranchID)
+        REFERENCES riya_Branch(BranchID)
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
