@@ -1,0 +1,105 @@
+CREATE DATABASE SchoolManagement;
+GO
+USE SchoolManagement;
+GO
+
+CREATE TABLE riya_Student (
+    studentId INT PRIMARY KEY IDENTITY(1,1),
+    studentName VARCHAR(100) NOT NULL,
+    dateOfBirth DATE,
+    gender VARCHAR(20),
+    address VARCHAR(200),
+    phone VARCHAR(20),
+    sectionId INT NOT NULL,
+    FOREIGN KEY (sectionId)
+        REFERENCES riya_Section(sectionId)
+);
+CREATE TABLE riya_Teacher (
+    teacherId INT PRIMARY KEY IDENTITY(1,1),
+    teacherName VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    phone VARCHAR(20),
+    qualification VARCHAR(100)
+);
+CREATE TABLE riya_Subject (
+    subjectId INT PRIMARY KEY IDENTITY(1,1),
+    subjectName VARCHAR(100) NOT NULL,
+    subjectCode VARCHAR(20) UNIQUE,
+    creditHours INT
+);
+CREATE TABLE riya_Class (
+    classId INT PRIMARY KEY IDENTITY(1,1),
+    className VARCHAR(50) NOT NULL,
+    teacherId INT NOT NULL,
+    FOREIGN KEY (teacherId)
+        REFERENCES riya_Teacher(teacherId)
+);
+CREATE TABLE riya_Section (
+    sectionId INT PRIMARY KEY IDENTITY(1,1),
+    sectionName VARCHAR(20) NOT NULL,
+    capacity INT,
+    classId INT NOT NULL,
+    FOREIGN KEY (classId)
+        REFERENCES riya_Class(classId),
+    CHECK (capacity > 0),
+    UNIQUE (classId, sectionName)
+);
+CREATE TABLE riya_Guardian (
+    guardianId INT PRIMARY KEY IDENTITY(1,1),
+    guardianName VARCHAR(100) NOT NULL,
+    relationship VARCHAR(30),
+    phone VARCHAR(20),
+    email VARCHAR(100)
+);
+CREATE TABLE riya_Subject (
+    teacherId INT NOT NULL,
+    subjectId INT NOT NULL,
+    PRIMARY KEY (teacherId, subjectId),
+    FOREIGN KEY (teacherId)
+        REFERENCES riya_Teacher(teacherId),
+    FOREIGN KEY (subjectId)
+        REFERENCES riya_Subject(subjectId)
+);
+
+CREATE TABLE riya_Attendance (
+    attendanceId INT PRIMARY KEY IDENTITY(1,1),
+    attendanceDate DATE NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    studentId INT NOT NULL,
+    FOREIGN KEY (studentId)
+        REFERENCES riya_Student(studentId),
+    CHECK (status IN ('Present', 'Absent', 'Late', 'Leave')),
+    UNIQUE (studentId, attendanceDate)
+);
+
+CREATE TABLE riya_Result (
+    resultId INT PRIMARY KEY IDENTITY(1,1),
+    marksObtained DECIMAL(6,2),
+    grade VARCHAR(10),
+    remarks VARCHAR(200),
+    studentId INT NOT NULL,
+    subjectId INT NOT NULL,
+    FOREIGN KEY (studentId)
+        REFERENCES riya_Student(studentId),
+    FOREIGN KEY (subjectId)
+        REFERENCES riya_Subject(subjectId),
+    CHECK (marksObtained >= 0)
+);
+
+CREATE TABLE riya_Payment (
+    paymentId INT PRIMARY KEY IDENTITY(1,1),
+    amount DECIMAL(10,2) NOT NULL,
+    paymentDate DATE,
+    paymentMethod VARCHAR(30),
+    paymentStatus VARCHAR(30),
+    studentId INT NOT NULL,
+    FOREIGN KEY (studentId)
+        REFERENCES riya_Student(studentId),
+    CHECK (amount >= 0)
+);
+CREATE TABLE riya_Route (
+    routeId INT PRIMARY KEY IDENTITY(1,1),
+    routeName VARCHAR(100) NOT NULL,
+    startPoint VARCHAR(100),
+    endPoint VARCHAR(100)
+);
